@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Zano Scam Shield: paste a message, spot the scam</title>
+<style>
+:root{--ink:#17211c;--muted:#5d6b63;--paper:#f6f3ec;--card:#fffdf8;--line:#e4dfd2;--accent:#0f6b54;--bad:#a8321f;--ok:#0f6b54;--warn:#8a5a00;--radius:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:20px 20px 60px}
+header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accent);display:grid;place-items:center}
+.logo svg{width:20px;height:20px}
+.pill{font-size:13px;color:var(--muted);border:1px solid var(--line);background:#fff;border-radius:99px;padding:3px 12px}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.lang button{border:0;background:#fff;padding:7px 14px;font:inherit;font-weight:600;cursor:pointer;color:var(--ink)}
+.lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(30px,5vw,48px);line-height:1.1;margin:26px 0 12px;max-width:22ch;letter-spacing:-.01em}
+.lead{color:var(--muted);max-width:64ch;margin:0 0 22px;font-size:17px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer;color:var(--ink)}
+.tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.card h2{font-family:Georgia,"Times New Roman",serif;font-size:22px;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 14px;font-size:15px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 5px}
+textarea,input[type=text]{width:100%;padding:10px 12px;border:1px solid #d6d0c0;border-radius:10px;background:#fff;font:inherit;color:var(--ink)}
+textarea{min-height:86px;resize:vertical}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;word-break:break-all}
+:focus-visible{outline:3px solid #9fd8c5;outline-offset:1px}
+.btn{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:10px;padding:9px 15px;font:inherit;font-weight:600;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--accent)}
+.btn.small{padding:5px 11px;font-size:14px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.verdict{margin-top:16px;border-radius:12px;padding:16px 18px;border:1px solid}
+.verdict.ok{background:#e8f5ef;border-color:#a9d8c6}
+.verdict.bad{background:#fbeceb;border-color:#e8b4ad}
+.verdict.warn{background:#fff4dc;border-color:#ecd091}
+.verdict h3{margin:0 0 4px;font-size:20px}
+.verdict.ok h3{color:var(--ok)}.verdict.bad h3{color:var(--bad)}.verdict.warn h3{color:var(--warn)}
+.verdict p{margin:4px 0 0;font-size:15px}
+dl.facts{display:grid;grid-template-columns:minmax(120px,170px) minmax(0,1fr);gap:8px 16px;margin:16px 0 0;font-size:15px}
+dl.facts dt{color:var(--muted)}dl.facts dd{margin:0}
+.grouped{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;line-height:1.7;word-break:break-all;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:12px}
+.grouped b{background:#e8f5ef;border-radius:3px}
+mark{background:#ffd9d4;color:#7a1f12;border-radius:3px;padding:0 1px}
+mark.new{background:#d3f0e2;color:#0b4d3a}
+.sugg{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;margin-top:8px}
+.sugg .t{font-size:13px;color:var(--muted);margin-bottom:2px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+td.addr{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-all}
+.s-ok{color:var(--ok);font-weight:700}.s-bad{color:var(--bad);font-weight:700}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.chip{background:#fff;border:1px solid var(--line);border-radius:99px;padding:4px 14px;font-size:14px}
+.limits{margin-top:22px}
+.limits h2{font-family:Georgia,"Times New Roman",serif;font-size:22px;margin:0 0 8px}
+.limits ul{margin:0;padding-left:20px}.limits li{margin:6px 0}
+footer{margin-top:24px;font-size:13px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;max-width:min(92vw,520px);opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
+.toast.show{opacity:1}
+.hint{font-size:13px;color:var(--muted);margin:5px 0 0}
+[hidden]{display:none!important}
+
+h2.sec{font-family:Georgia,"Times New Roman",serif;font-size:20px;margin:24px 0 8px}
+.finds{display:grid;gap:10px}
+.find{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
+.find.danger{border-color:#e8b4ad;background:#fdf3f2}.find.warn{border-color:#ecd091;background:#fffaf0}.find.ok{border-color:#a9d8c6;background:#f1faf6}
+.badge{flex:none;min-width:30px;height:30px;border-radius:99px;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;background:#5d6b63}
+.badge.danger{background:var(--bad)}.badge.warn{background:#b97800}.badge.ok{background:var(--ok)}
+.ft{font-weight:700}.fd{color:#3e4a43;font-size:15px;margin-top:2px}
+.annot{white-space:pre-wrap;word-break:break-word;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px}
+.annot mark.danger{background:#ffd0ca;color:#7a1f12}.annot mark.warn{background:#ffe9b0;color:#6b4300}.annot mark.info{background:#e6efe9;color:#0b4d3a}
+.st{font-weight:700;font-size:13px}.st.ok{color:var(--ok)}.st.bad{color:var(--bad)}.st.warn{color:var(--warn)}.st.neutral{color:var(--muted)}
+.samples{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.samples span{font-size:14px;color:var(--muted)}
+.rules{margin:0;padding-left:20px}.rules li{margin:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="left">
+    <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span><span>Zano Scam Shield</span></div>
+    <span class="pill" data-i="tag">Community tool, not affiliated with Zano</span>
+  </div>
+  <div class="lang" role="group" aria-label="Language"><button type="button" id="lang-en" aria-pressed="true">EN</button><button type="button" id="lang-ru" aria-pressed="false">RU</button></div>
+</header>
+<h1 data-i="h1">Paste the message. See the scam.</h1>
+<p class="lead" data-i="lead"></p>
+
+<section class="card">
+  <label for="in" data-i="in_label" style="margin-top:0">Message to check</label>
+  <textarea id="in" class="mono" spellcheck="false" autocomplete="off" style="min-height:150px;font-size:15px"></textarea>
+  <div class="samples"><span data-i="s_h">Try an example</span>
+    <button type="button" class="btn ghost small" data-sample="1" data-i="s1"></button>
+    <button type="button" class="btn ghost small" data-sample="2" data-i="s2"></button>
+    <button type="button" class="btn ghost small" data-sample="3" data-i="s3"></button>
+    <button type="button" class="btn ghost small" id="btn-clear" data-i="btn_clear">Clear</button>
+    <button type="button" class="btn small" id="btn-copy" data-i="copy" hidden>Copy safe report</button>
+  </div>
+  <div id="out" aria-live="polite"></div>
+</section>
+
+<section class="card limits" style="margin-top:18px">
+  <h2 data-i="rule_h">Three rules</h2>
+  <ol class="rules"><li data-i="rule1"></li><li data-i="rule2"></li><li data-i="rule3"></li></ol>
+</section>
+<section class="card limits" style="margin-top:18px">
+  <h2 data-i="lim_h">How to use this honestly</h2>
+  <ul><li data-i="lim1"></li><li data-i="lim2"></li><li data-i="lim3"></li><li data-i="lim4"></li><li data-i="lim5"></li></ul>
+</section>
+<footer data-i="foot"></footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+// ===== CORE-START =====
+
+const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+const B58IDX = {}; for (let i = 0; i < 58; i++) B58IDX[B58[i]] = i;
+const BLOCK = [0, 2, 3, 5, 6, 7, 9, 10, 11]; // encoded length for 0..8 raw bytes
+
+// ---- Keccak-256 (original padding 0x01, as used by CryptoNote chains) on 32-bit halves ----
+const KR_LO = new Uint32Array([0x1, 0x8082, 0x808a, 0x80008000, 0x808b, 0x80000001, 0x80008081, 0x8009, 0x8a, 0x88, 0x80008009, 0x8000000a, 0x8000808b, 0x8b, 0x8089, 0x8003, 0x8002, 0x80, 0x800a, 0x8000000a, 0x80008081, 0x8080, 0x80000001, 0x80008008]);
+const KR_HI = new Uint32Array([0, 0, 0x80000000, 0x80000000, 0, 0, 0x80000000, 0x80000000, 0, 0, 0, 0, 0, 0x80000000, 0x80000000, 0x80000000, 0x80000000, 0x80000000, 0, 0x80000000, 0x80000000, 0x80000000, 0, 0x80000000]);
+const ROTC = [1, 3, 6, 10, 15, 21, 28, 36, 45, 55, 2, 14, 27, 41, 56, 8, 25, 43, 62, 18, 39, 61, 20, 44];
+const PILN = [10, 7, 11, 17, 18, 3, 5, 16, 8, 21, 24, 4, 15, 23, 19, 13, 12, 2, 20, 14, 22, 9, 6, 1];
+const KLO = new Uint32Array(25), KHI = new Uint32Array(25), KBL = new Uint32Array(5), KBH = new Uint32Array(5);
+let RL = 0, RH = 0;
+function rotl(lo, hi, n) {
+  if (n >= 32) { const t = lo; lo = hi; hi = t; n -= 32; }
+  if (n === 0) { RL = lo; RH = hi; return; }
+  RL = ((lo << n) | (hi >>> (32 - n))) >>> 0; RH = ((hi << n) | (lo >>> (32 - n))) >>> 0;
+}
+function keccakF() {
+  const lo = KLO, hi = KHI, bl = KBL, bh = KBH;
+  for (let r = 0; r < 24; r++) {
+    for (let i = 0; i < 5; i++) { bl[i] = lo[i] ^ lo[i + 5] ^ lo[i + 10] ^ lo[i + 15] ^ lo[i + 20]; bh[i] = hi[i] ^ hi[i + 5] ^ hi[i + 10] ^ hi[i + 15] ^ hi[i + 20]; }
+    for (let i = 0; i < 5; i++) {
+      rotl(bl[(i + 1) % 5], bh[(i + 1) % 5], 1);
+      const tl = bl[(i + 4) % 5] ^ RL, th = bh[(i + 4) % 5] ^ RH;
+      for (let j = 0; j < 25; j += 5) { lo[j + i] ^= tl; hi[j + i] ^= th; }
+    }
+    let tl = lo[1], th = hi[1];
+    for (let i = 0; i < 24; i++) {
+      const j = PILN[i], cl = lo[j], ch = hi[j];
+      rotl(tl, th, ROTC[i]); lo[j] = RL; hi[j] = RH; tl = cl; th = ch;
+    }
+    for (let j = 0; j < 25; j += 5) {
+      for (let i = 0; i < 5; i++) { bl[i] = lo[j + i]; bh[i] = hi[j + i]; }
+      for (let i = 0; i < 5; i++) { lo[j + i] ^= (~bl[(i + 1) % 5]) & bl[(i + 2) % 5]; hi[j + i] ^= (~bh[(i + 1) % 5]) & bh[(i + 2) % 5]; }
+    }
+    lo[0] ^= KR_LO[r]; hi[0] ^= KR_HI[r];
+  }
+}
+function keccak256(data) {
+  const rate = 136;
+  const padLen = (Math.floor(data.length / rate) + 1) * rate;
+  const p = new Uint8Array(padLen); p.set(data); p[data.length] ^= 0x01; p[padLen - 1] ^= 0x80;
+  KLO.fill(0); KHI.fill(0);
+  for (let off = 0; off < padLen; off += rate) {
+    for (let k = 0; k < rate / 4; k++) {
+      const w = (p[off + 4 * k] | (p[off + 4 * k + 1] << 8) | (p[off + 4 * k + 2] << 16) | (p[off + 4 * k + 3] << 24)) >>> 0;
+      if (k % 2 === 0) KLO[k >> 1] ^= w; else KHI[k >> 1] ^= w;
+    }
+    keccakF();
+  }
+  const out = new Uint8Array(32);
+  for (let i = 0; i < 4; i++) for (let b = 0; b < 4; b++) { out[8 * i + b] = (KLO[i] >>> (8 * b)) & 255; out[8 * i + 4 + b] = (KHI[i] >>> (8 * b)) & 255; }
+  return out;
+}
+
+// ---- Base58, CryptoNote style: 8-byte blocks become 11 characters ----
+function validB58Length(n) { const r = n % 11; return r === 0 || BLOCK.indexOf(r) > 0; }
+function b58decode(s) {
+  if (!validB58Length(s.length)) return null;
+  const rem = s.length % 11, bytes = Math.floor(s.length / 11) * 8 + (rem ? BLOCK.indexOf(rem) : 0);
+  const out = new Uint8Array(bytes); let o = 0;
+  for (let i = 0; i < s.length; i += 11) {
+    const blk = s.slice(i, i + 11), size = blk.length === 11 ? 8 : BLOCK.indexOf(blk.length);
+    let v = 0n;
+    for (const ch of blk) { const d = B58IDX[ch]; if (d === undefined) return null; v = v * 58n + BigInt(d); }
+    if (v >= (1n << BigInt(8 * size))) return null;
+    for (let k = size - 1; k >= 0; k--) { out[o + k] = Number(v & 255n); v >>= 8n; }
+    o += size;
+  }
+  return out;
+}
+function b58encode(bytes) {
+  let out = '';
+  for (let i = 0; i < bytes.length; i += 8) {
+    const blk = bytes.subarray(i, i + 8), size = blk.length, want = BLOCK[size];
+    let v = 0n; for (const b of blk) v = (v << 8n) | BigInt(b);
+    let s = ''; while (v > 0n) { s = B58[Number(v % 58n)] + s; v /= 58n; }
+    out += s.padStart(want, '1');
+  }
+  return out;
+}
+function readVarint(b) {
+  let v = 0, shift = 0;
+  for (let i = 0; i < 4 && i < b.length; i++) { v += (b[i] & 0x7f) * Math.pow(2, shift); shift += 7; if (!(b[i] & 0x80)) return { v, n: i + 1 }; }
+  return null;
+}
+function writeVarint(v) { const o = []; while (v >= 0x80) { o.push((v % 128) | 0x80); v = Math.floor(v / 128); } o.push(v); return o; }
+const hex = b => Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+function unhex(s) { if (!/^([0-9a-fA-F]{2})*$/.test(s)) return null; const o = new Uint8Array(s.length / 2); for (let i = 0; i < o.length; i++) o[i] = parseInt(s.substr(2 * i, 2), 16); return o; }
+
+const PREFIXES = {
+  0xc5: { kind: 'standard', lead: 'Zx' },
+  0x3678: { kind: 'integrated', lead: 'iZ' },
+  0x36f8: { kind: 'integrated_v2', lead: 'iZ' },
+  0x98c8: { kind: 'auditable', lead: 'aZx' },
+  0x8a49: { kind: 'auditable_integrated', lead: 'aiZX' }
+};
+const FOREIGN = { 18: 'Monero standard address', 19: 'Monero integrated address', 42: 'Monero subaddress' };
+
+// Result: { status, ... }. status: empty | bad_chars | bad_length | bad_decode | bad_checksum | bad_prefix | bad_structure | valid
+function parseAddress(str) {
+  const s = str;
+  if (!s) return { status: 'empty' };
+  const badPos = [];
+  for (let i = 0; i < s.length; i++) if (B58IDX[s[i]] === undefined) badPos.push(i);
+  if (badPos.length) return { status: 'bad_chars', badPos };
+  if (!validB58Length(s.length)) return { status: 'bad_length', length: s.length };
+  const raw = b58decode(s);
+  if (!raw || raw.length < 5) return { status: 'bad_decode' };
+  const body = raw.subarray(0, raw.length - 4), ck = raw.subarray(raw.length - 4);
+  const calc = keccak256(body);
+  const checksumOk = calc[0] === ck[0] && calc[1] === ck[1] && calc[2] === ck[2] && calc[3] === ck[3];
+  const pv = readVarint(body);
+  if (!checksumOk) return { status: 'bad_checksum', prefix: pv ? pv.v : null, expected: hex(calc.subarray(0, 4)), found: hex(ck) };
+  if (!pv) return { status: 'bad_decode' };
+  const info = PREFIXES[pv.v];
+  if (!info) return { status: 'bad_prefix', prefix: pv.v, foreign: FOREIGN[pv.v] || null };
+  const payload = body.subarray(pv.n);
+  if (payload.length < 64 || (info.kind === 'standard' && payload.length !== 64)) return { status: 'bad_structure', prefix: pv.v, kind: info.kind, payloadLength: payload.length };
+  return {
+    status: 'valid', kind: info.kind, prefix: pv.v, lead: info.lead, length: s.length, bytes: raw.length,
+    spend: hex(payload.subarray(0, 32)), view: hex(payload.subarray(32, 64)), extra: hex(payload.subarray(64)), checksum: hex(ck)
+  };
+}
+
+// ---- Scam Shield detectors (all offline, no network) ----
+function lev(a, b) {
+  const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[n];
+}
+const HOMO = { 'а': 'a', 'е': 'e', 'о': 'o', 'р': 'p', 'с': 'c', 'х': 'x', 'і': 'i', 'ј': 'j', 'ѕ': 's', 'ԁ': 'd', 'ɡ': 'g', 'ο': 'o', 'α': 'a', 'ν': 'v', 'ı': 'i', 'ⅼ': 'l', 'ɑ': 'a' };
+function foldHost(h) { let o = ''; for (const ch of h.toLowerCase()) o += (HOMO[ch] || ch); return o.replace(/0/g, 'o').replace(/4/g, 'a'); }
+const SHORT = new Set(['bit.ly', 't.co', 'tinyurl.com', 'cutt.ly', 'is.gd', 'rb.gy', 't.ly', 'goo.gl', 'ow.ly', 'shorturl.at', 'tiny.cc', 'rebrand.ly', 'buff.ly', 'lnkd.in']);
+const TLDS = 'com|org|net|io|me|co|xyz|app|top|site|online|info|cc|ru|ua|link|click|live|pro|cash|finance|exchange|network|world|wallet|club|vip|cloud|tech|dev|biz|icu|shop|store|fun|gg|ly|to|is|gl|sh|im|ws|tk|ml|ga|cf|gq|support|claims|help|digital|today|one';
+const LINK_RE = new RegExp('(?:[a-z][a-z0-9+.-]*:\\/\\/|www\\.)[^\\s<>"\'`]+|(?:[\\p{L}\\p{N}-]+\\.)+(?:' + TLDS + '|xn--[a-z0-9-]+)(?![\\p{L}\\p{N}-])(?::\\d+)?(?:[\\/?#][^\\s<>"\'`]*)?', 'giu');
+
+function parseLink(raw) {
+  const r = raw.replace(/[.,;:!?)\]}»"'”’]+$/u, '');
+  const m = /^([a-z][a-z0-9+.-]*):\/\//i.exec(r);
+  const scheme = m ? m[1].toLowerCase() : '';
+  const rest = m ? r.slice(m[0].length) : r;
+  const ae = rest.search(/[\/?#]/);
+  const auth = ae < 0 ? rest : rest.slice(0, ae);
+  const path = ae < 0 ? '' : rest.slice(ae);
+  const at = auth.lastIndexOf('@');
+  const userinfo = at >= 0 ? auth.slice(0, at) : '';
+  const host = auth.slice(at + 1).replace(/:\d*$/, '').toLowerCase().replace(/\.$/, '');
+  return { raw: r, scheme, host, path, userinfo };
+}
+// status: official | trick | lookalike | idn | zano_name | short | ip | http | unknown
+function classifyLink(p) {
+  const host = p.host, labels = host.split('.');
+  const nonAscii = /[^\x00-\x7f]/.test(host);
+  const puny = labels.some(l => l.startsWith('xn--'));
+  const fold = foldHost(host), flat = fold.replace(/-/g, '');
+  const clean = !nonAscii && !puny && !p.userinfo;
+  let official = clean && (host === 'zano.org' || host.endsWith('.zano.org'));
+  if (!official && clean) {
+    if (host === 'github.com' && /^\/hyle-team(\/|$|\?)/i.test(p.path)) official = true;
+    if ((host === 'x.com' || host === 'www.x.com' || host === 'twitter.com') && /^\/zano_project(\/|$|\?)/i.test(p.path)) official = true;
+  }
+  if (official) return { status: 'official', flags: [] };
+  const flags = [];
+  if (p.userinfo) flags.push('trick');
+  else if (host.includes('zano.org')) flags.push('trick');
+  else if (flat.includes('zano.org')) flags.push('lookalike');
+  else if (flat.includes('zano')) {
+    const risky = /support|wallet|claim|login|verify|airdrop|reward|official|secure|help|migrat|sync|quest|giveaway|bonus|recover|restore/.test(flat);
+    flags.push(risky || nonAscii || puny || fold !== host ? 'lookalike' : 'zano_name');
+  } else if (nonAscii || puny) flags.push('idn');
+  else {
+    const sld = labels.length >= 2 ? labels[labels.length - 2] : labels[0];
+    const fs = foldHost(sld);
+    if (fs && fs[0] === 'z' && fs !== 'zano' && lev(fs, 'zano') === 1) flags.push('zano_name');
+  }
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) flags.push('ip');
+  if (SHORT.has(host)) flags.push('short');
+  if (p.scheme === 'http') flags.push('http');
+  return { status: flags[0] || 'unknown', flags };
+}
+function findLinks(text) {
+  const out = [];
+  LINK_RE.lastIndex = 0;
+  let m;
+  while ((m = LINK_RE.exec(text))) {
+    const p = parseLink(m[0]);
+    if (!p.host || !p.host.includes('.')) continue;
+    const c = classifyLink(p);
+    out.push(Object.assign({ start: m.index, end: m.index + p.raw.length }, p, c));
+  }
+  return out;
+}
+function defang(s) { return String(s).replace(/^http/i, m => (m === 'HTTP' ? 'HXXP' : 'hxxp')).replace(/\./g, '[.]'); }
+
+function findAddresses(text) {
+  const out = [];
+  const re = /(?<![A-Za-z0-9])(?:aiZX|aZx|iZ|Zx)[A-Za-z0-9]{60,125}(?![A-Za-z0-9])/g;
+  let m;
+  while ((m = re.exec(text))) out.push({ start: m.index, end: m.index + m[0].length, text: m[0], res: parseAddress(m[0]) });
+  const re2 = /(?<![A-Za-z0-9])[48][1-9A-HJ-NP-Za-km-z]{94,105}(?![A-Za-z0-9])/g;
+  while ((m = re2.exec(text))) { const r = parseAddress(m[0]); if (r.status === 'bad_prefix' && r.foreign) out.push({ start: m.index, end: m.index + m[0].length, text: m[0], res: r }); }
+  return out;
+}
+
+const STOP = new Set('the and for with this that you your are was were have has not but from they will can all any one out our its his her had who how why what when where which then than them into over also just very been being only more most some such other each about after before could would should there their these those'.split(' '));
+function findSeedLike(text) {
+  const out = [], re = /[a-z]{3,8}(?: [a-z]{3,8}){11,}/g; let m;
+  while ((m = re.exec(text))) {
+    const w = m[0].split(' ');
+    const stop = w.filter(x => STOP.has(x)).length / w.length;
+    const uniq = new Set(w).size / w.length;
+    if (stop < 0.2 && uniq >= 0.8) out.push({ start: m.index, end: m.index + m[0].length, words: w.length });
+  }
+  return out;
+}
+
+const RX = {
+  seed: /(seed[\s-]?phrase|recovery\s+phrase|secret\s+phrase|backup\s+phrase|mnemonic|private\s+key|secret\s+key|spend\s+key|view\s+key|keystore|wallet\s+(?:file|backup)|your\s+seed\b|\b(?:12|24|25|26)[\s-]?words?\b)|(сид[\s-]?фраз|мнемоник|секретн\S*\s+фраз|фраз\S*\s+восстановлен|приватн\S*\s+ключ|секретн\S*\s+ключ|резервн\S*\s+копи|файл\S*\s+кошельк|ваш\S*\s+сид)/i,
+  verb: /(send|share|provide|enter|type|paste|submit|give|tell|confirm|verify|validate|sync|restore|import|recover|reply|show|screenshot|photo|upload)|(отправ|пришл|введ|ввест|сообщ|скин|подтверд|верифиц|валидац|синхрониз|восстанов|импорт|покаж|сфот|скрин|назов|дайте|дай\s)/i,
+  neg: /(never|don'?t|do not|should not|shouldn'?t|will not|won'?t|no one|nobody|not ask|beware|warning)|(никогда|никому|никто|не\s+\S*(?:сообщ|отправл|вводи|показ|делит|давай|говор|присыла|пересыла|спрашива|проси)|остерегайтесь|предупрежд)/i,
+  impers: /(official\s+(?:zano\s+)?(?:support|team|admin|moderator)|zano\s+(?:support|team|admin|moderator|staff)|i\s+am\s+(?:from|with)\s+(?:the\s+)?zano|from\s+(?:the\s+)?zano\s+team|\bmoderator\b|\badmin\b)|(официальн\S*\s+(?:поддержк|команд|админ)|поддержк\S*\s+zano|админ\S*\s+zano|служб\S*\s+поддержк|модератор)/i,
+  contact: /(telegram|t\.me\/|whatsapp|discord|signal|viber|skype|wechat|(?:^|\s)@[a-z0-9_]{5,})/i,
+  contactVerb: /(contact|message|write|dm\b|text|join|add me|reach)|(напиши|свяж|пиши|добавь|в\s+лс|в\s+личк|вступай|обратись)/i,
+  help: /(support|help|assist|service)|(поддержк|помощ|служб)/i,
+  remote: /(anydesk|teamviewer|rustdesk|ultraviewer|quick\s*assist|screen\s*shar|remote\s+(?:access|desktop|control))|(удал[её]нн\S*\s+(?:доступ|рабоч|управл)|демонстрац\S*\s+экран)/i,
+  urgency: /(urgent|immediately|right now|asap|within\s+\d+\s*(?:hours?|h\b|minutes?|days?)|last chance|act now|expires?|suspend|blocked|locked|limited time|deadline|final notice)|(срочно|немедленно|прямо сейчас|в течение\s+\d+|последн\S*\s+шанс|успей|заблокир|приостановлен|дедлайн|крайний срок|ограничен\S*\s+время)/i,
+  giveaway: /(airdrop|giveaway|free\s+zano|claim\s+(?:your\s+)?(?:reward|zano|xp|tokens?|bonus)|double\s+your|guaranteed\s+(?:profit|return)|bonus)|(аирдроп|эйрдроп|раздач|бесплатн\S*\s+zano|забер\S*\s+(?:бонус|награду)|удво|гарантирован\S*\s+(?:прибыл|доход)|бонус)/i,
+  pay: /(send|transfer|deposit|pay)\b|(отправ|переве|пополн|оплат)/i,
+  payTo: /(to this address|wallet address)|(на этот адрес|адрес кошельк)/i,
+  doubling: /(send|deposit|transfer|отправ\S*|пополн\S*|переве\S*)[^\n]{0,220}?(double|2x|x2|twice|get\s+(?:\d+\s+)?back|удво\S*|вдвое|назад|обратно|вернем|верну)/i,
+  coinex: /coinex/i
+};
+function sentences(text) { const out = []; const re = /[^.!?\n]+[.!?]?/g; let m; while ((m = re.exec(text))) if (m[0].trim()) out.push({ s: m[0], i: m.index }); return out; }
+function firstMatch(rx, s) { const g = new RegExp(rx.source, rx.flags.replace('g', '') + 'g'); const m = g.exec(s); return m ? [m.index, m.index + m[0].length] : null; }
+
+const SEV = { danger: 0, warn: 1, info: 2, ok: 3 };
+function analyze(input) {
+  const T = String(input == null ? '' : input);
+  if (!T.trim()) return { empty: true, findings: [], spans: [], links: [], addrs: [], level: 'none' };
+  const F = [], spans = [];
+  const add = (id, level, params, sp) => { if (F.some(f => f.id === id)) { if (sp) sp.forEach(x => spans.push({ s: x[0], e: x[1], level })); return; } F.push({ id, level, params: params || {} }); (sp || []).forEach(x => spans.push({ s: x[0], e: x[1], level })); };
+
+  const links = findLinks(T);
+  for (const L of links) {
+    const sp = [[L.start, L.end]], p = { host: L.host };
+    for (const f of L.flags) {
+      if (f === 'trick') add('link_trick', 'danger', p, sp);
+      else if (f === 'lookalike') add('link_lookalike', 'danger', p, sp);
+      else if (f === 'idn') add('link_idn', 'warn', p, sp);
+      else if (f === 'zano_name') add('link_zano_name', 'warn', p, sp);
+      else if (f === 'short') add('link_short', 'warn', p, sp);
+      else if (f === 'ip') add('link_ip', 'warn', p, sp);
+      else if (f === 'http') add('link_http', 'warn', p, sp);
+    }
+  }
+  const addrs = findAddresses(T);
+  const okA = addrs.filter(a => a.res.status === 'valid');
+  const badA = addrs.filter(a => a.res.status !== 'valid' && !a.res.foreign);
+  const forA = addrs.filter(a => a.res.foreign);
+  if (okA.length) add('addr_ok', 'info', { n: okA.length }, []);
+  if (badA.length) add('addr_bad', 'warn', { n: badA.length }, badA.map(a => [a.start, a.end]));
+  if (forA.length) add('addr_foreign', 'warn', { coin: forA[0].res.foreign }, forA.map(a => [a.start, a.end]));
+
+  for (const { s, i } of sentences(T)) {
+    if (RX.seed.test(s) && RX.verb.test(s) && !RX.neg.test(s)) { const m = firstMatch(RX.seed, s); add('seed_request', 'danger', {}, m ? [[i + m[0], i + m[1]]] : []); }
+    if (RX.impers.test(s) && !RX.neg.test(s)) { const m = firstMatch(RX.impers, s); add('impersonation', 'warn', {}, m ? [[i + m[0], i + m[1]]] : []); }
+  }
+  const rem = firstMatch(RX.remote, T); if (rem) add('remote', 'danger', {}, [rem]);
+  const dbl = RX.doubling.test(T); if (dbl) { const m = firstMatch(RX.doubling, T); add('doubling', 'danger', {}, [m]); }
+  const sl = findSeedLike(T); if (sl.length) add('seed_pasted', 'danger', { n: sl[0].words }, sl.map(x => [x.start, x.end]));
+  const hx = /(?<![0-9a-fA-F])[0-9a-fA-F]{64}(?![0-9a-fA-F])/.exec(T); if (hx) add('hex64', 'warn', {}, [[hx.index, hx.index + 64]]);
+  if (addrs.length && !dbl) { for (const { s } of sentences(T)) if (RX.pay.test(s) && !RX.neg.test(s) && (RX.payTo.test(s) || addrs.some(a => s.includes(a.text.slice(0, 12))))) { add('pay_request', 'warn', {}, []); break; } }
+  if (RX.contact.test(T) && RX.contactVerb.test(T) && (RX.help.test(T) || F.some(f => f.id === 'impersonation'))) { const m = firstMatch(RX.contact, T); add('offplatform', 'warn', {}, m ? [m] : []); }
+
+  const bad = F.some(f => f.level === 'danger' || f.level === 'warn');
+  const urg = firstMatch(RX.urgency, T); if (urg) add('urgency', bad ? 'warn' : 'info', {}, bad ? [urg] : []);
+  const giv = firstMatch(RX.giveaway, T); if (giv) add('giveaway', bad ? 'warn' : 'info', {}, bad ? [giv] : []);
+  if (RX.coinex.test(T)) add('coinex', 'info', {}, []);
+
+  F.sort((a, b) => SEV[a.level] - SEV[b.level]);
+  const level = F.some(f => f.level === 'danger') ? 'danger' : F.some(f => f.level === 'warn') ? 'warn' : 'ok';
+  return { empty: false, findings: F, spans, links, addrs, level };
+}
+// Non-overlapping segments for the annotated message view.
+function segments(text, spans) {
+  const rank = { danger: 0, warn: 1, info: 2 };
+  const sp = spans.filter(x => x.e > x.s).sort((a, b) => a.s - b.s || rank[a.level] - rank[b.level]);
+  const out = []; let pos = 0;
+  for (const x of sp) {
+    if (x.s < pos) continue;
+    if (x.s > pos) out.push({ text: text.slice(pos, x.s) });
+    out.push({ text: text.slice(x.s, x.e), level: x.level }); pos = x.e;
+  }
+  if (pos < text.length) out.push({ text: text.slice(pos) });
+  return out;
+}
+
+// ===== CORE-END =====
+// ===== I18N-START =====
+const I18N = {
+  en: {
+    tag: 'Community tool, not affiliated with Zano',
+    h1: 'Paste the message. See the scam.',
+    lead: 'Got a DM, an email or a chat post about Zano that feels off? Paste it here. The page checks the links for fake look-alike domains, tests every Zano address with the real checksum, and spots requests for your seed phrase. Nothing leaves your device.',
+    in_label: 'Message to check',
+    in_ph: 'Paste a message, an email, or just a link or an address...',
+    btn_clear: 'Clear',
+    s_h: 'Try an example',
+    s1: 'Fake support DM',
+    s2: 'Fake deadline promo',
+    s3: 'Genuine reminder',
+    v_danger: 'Very likely a scam',
+    v_danger_d: 'At least one red flag is a classic scam move. Do not click, do not reply, do not send anything.',
+    v_warn: 'Suspicious: check before you act',
+    v_warn_d: 'Nothing is conclusive, but the signs below deserve a second look. Verify through zano.org, not through this message.',
+    v_ok: 'No red flags found',
+    v_ok_d: 'That does not prove the message is safe. Scammers adapt. If anyone asks for money, keys or a seed phrase, stop.',
+    f_h: 'What was found',
+    ann_h: 'Message with the problems highlighted',
+    links_h: 'Links',
+    addr_h: 'Addresses',
+    th_link: 'Link', th_host: 'Real destination', th_status: 'Verdict',
+    th_addr: 'Address', th_res: 'Checksum',
+    ls_official: 'Official Zano', ls_unknown: 'Not a Zano site', ls_trick: 'Disguised', ls_lookalike: 'Fake look-alike', ls_idn: 'Odd characters', ls_zano_name: 'Uses Zano name', ls_short: 'Shortener', ls_ip: 'Raw IP', ls_http: 'No https',
+    as_valid: 'Valid {kind}', as_bad: 'Broken checksum', as_chars: 'Illegal characters', as_len: 'Wrong length', as_foreign: '{coin}, not Zano',
+    copy: 'Copy safe report', copied: 'Report copied. Links in it are defused.',
+    rep_head: 'Zano Scam Shield report', rep_verdict: 'Verdict', rep_links: 'Links (defused)',
+    f_link_trick_t: 'A link that hides where it really goes',
+    f_link_trick_d: '{host} uses a trick: either the part before an @ or an extra domain inside the name is made to look like zano.org. The address your browser actually visits is not zano.org. Do not open it.',
+    f_link_lookalike_t: 'Fake Zano look-alike link',
+    f_link_lookalike_d: '{host} imitates Zano with look-alike characters, an extra word like "support" or "claim", or a swapped letter. Real Zano sites are exactly zano.org or end in .zano.org. Do not open it and never connect a wallet there.',
+    f_link_idn_t: 'Domain with unusual characters',
+    f_link_idn_d: '{host} uses non-Latin or encoded (xn--) characters. This is the standard way to fake a familiar domain. Type the address yourself instead of clicking.',
+    f_link_zano_name_t: 'Unofficial site that uses the Zano name',
+    f_link_zano_name_d: '{host} is not run by zano.org. It may be a genuine community service, but check that zano.org links to it before you connect a wallet or type anything in.',
+    f_link_short_t: 'Shortened link',
+    f_link_short_d: 'A shortener hides the real destination. Ask for the full address, or skip it.',
+    f_link_ip_t: 'Link to a bare IP address',
+    f_link_ip_d: 'Real services use names, not numbers. A bare IP in a crypto message is a bad sign.',
+    f_link_http_t: 'Link without https',
+    f_link_http_d: 'The connection is not encrypted. Combined with other signs, treat the site as untrustworthy.',
+    f_addr_ok_t: '{n} valid Zano address(es)',
+    f_addr_ok_d: 'The checksum passes, so there is no typo. That says nothing about who owns the address. Confirm it with the person through a second channel before you send anything.',
+    f_addr_bad_t: 'Zano-looking address that fails the check',
+    f_addr_bad_d: 'The address is mistyped or made up. A real wallet would refuse it. Do not send funds, and ask for it again from the original source.',
+    f_addr_foreign_t: 'An address of another coin',
+    f_addr_foreign_d: 'This is a {coin}. Sending Zano-related payments to it makes no sense. Treat the sender with suspicion.',
+    f_seed_request_t: 'Asks for your seed phrase or private keys',
+    f_seed_request_d: 'No real support, exchange, quest or airdrop ever needs your seed phrase or keys. Whoever has them owns your funds. Stop the conversation.',
+    f_seed_pasted_t: 'This text looks like a seed phrase',
+    f_seed_pasted_d: 'There is a run of {n} unrelated lowercase words. If it is a real wallet phrase, do not paste it anywhere online. Move the funds to a new wallet and treat the old one as burned.',
+    f_hex64_t: 'A 64-character hex string',
+    f_hex64_d: 'It can be a harmless transaction hash, or a private key. If it is a key, never share it.',
+    f_remote_t: 'Asks you to install remote-access software',
+    f_remote_d: 'AnyDesk, TeamViewer and similar tools give a stranger full control of your computer and wallet. No legitimate support needs this for crypto.',
+    f_doubling_t: 'Send some, get more back',
+    f_doubling_d: 'Promises of doubled or returned funds are the oldest crypto scam. Nothing comes back.',
+    f_pay_request_t: 'Asks you to send funds to an address',
+    f_pay_request_d: 'An unprompted payment request is a red flag. Confirm it with the sender on a channel you already trust.',
+    f_impersonation_t: 'Claims to be Zano staff or support',
+    f_impersonation_d: 'Zano\'s update #24 says the team never DMs first and wallet support is never given on Telegram or Discord. Use forum.zano.org or zano.org/support.',
+    f_offplatform_t: 'Pulls you into a private chat',
+    f_offplatform_d: 'Moving a "support" conversation to Telegram, WhatsApp or Discord is how scammers get out of public view. Official help lives on the forum and zano.org/support.',
+    f_urgency_t: 'Pressure language',
+    f_urgency_d: 'Deadlines, threats and "act now" are used to stop you from thinking. On its own this is only a note; with the other flags it is a warning.',
+    f_giveaway_t: 'Free money or bonus talk',
+    f_giveaway_d: 'Airdrops, bonuses and giveaways are the usual bait. Real Zano programs are announced on zano.org and the forum.',
+    f_coinex_t: 'CoinEx context',
+    f_coinex_d: 'Zano\'s update #24 says CoinEx trading stopped on 29 September and the withdrawal deadline is 22 December. Scammers use deadlines like this. Open coinex.com by typing it yourself, and remember that withdrawing never needs your Zano seed.',
+    f_none_t: 'Nothing suspicious detected',
+    f_none_d: 'No fake domains, no secret requests, no broken addresses.',
+    lim_h: 'How to use this honestly',
+    lim1: 'It is a set of rules, not an oracle. "No red flags" does not mean "safe". A new scam can pass.',
+    lim2: 'Domain checks are done on the text only. The page cannot see whether a site is live, or who owns it.',
+    lim3: 'The official list is short on purpose: zano.org and its subdomains, github.com/hyle-team, x.com/zano_project. Everything else is "not a Zano site" until you verify it.',
+    lim4: 'Address checks use the same Keccak-256 checksum as Zano wallets. A valid checksum proves only that there is no typo.',
+    lim5: 'The page makes no network requests and stores nothing. What you paste stays on your device.',
+    rule_h: 'Three rules that beat every scam',
+    rule1: 'Nobody needs your seed phrase. Not support, not an exchange, not a quest.',
+    rule2: 'Zano staff do not message you first. Go to zano.org, forum.zano.org or quest.zano.org by typing the address.',
+    rule3: 'If it creates a deadline, it is probably a trap. Take the time to check.',
+    foot: 'Open source, MIT license. Made by a community member for the Zano ecosystem. Not security or legal advice.',
+    sample1: 'Hello! I am from the official Zano support team. Your wallet was flagged and will be suspended within 24 hours. To validate it, send your 24 word seed phrase here or message us on Telegram @zano_help_desk.\nVerify here: https://zano-wallet-verify.com/login',
+    sample2: 'URGENT! The CoinEx deadline is 22 December, claim your withdrawal bonus before it expires: https://zаno.org/claim\nSend 100 ZANO to ZxBvJDuQjMG9R2j4WnYUhBYNrwZPwuyXrC7FHdVmWqaESgowDvgfWtiXeNGu8Px9B24pkmjsA39fzSSiEQG1ekB225ZnrMTBp and get 200 back.',
+    sample3: 'Reminder from the community: the CoinEx withdrawal deadline is 22 December, so withdraw your ZANO in good time. Details are in the update: https://blog.zano.org/zano-monthly-project-update-24-september-october-2026/\nThe Zano team will never DM you first, and nobody should ever ask for your seed phrase.',
+    k_standard: 'standard address', k_integrated: 'integrated address', k_integrated_v2: 'integrated address (v2)', k_auditable: 'auditable address', k_auditable_integrated: 'auditable integrated address'
+  },
+  ru: {
+    tag: 'Инструмент сообщества, не связан с Zano',
+    h1: 'Вставь сообщение. Увидь обман.',
+    lead: 'Пришло сообщение, письмо или пост про Zano, и что-то с ним не так? Вставь его сюда. Страница проверит ссылки на поддельные домены, проверит каждый адрес Zano настоящей контрольной суммой и найдёт просьбы прислать сид-фразу. Данные не покидают твоё устройство.',
+    in_label: 'Сообщение для проверки',
+    in_ph: 'Вставь сообщение, письмо, ссылку или адрес...',
+    btn_clear: 'Очистить',
+    s_h: 'Попробовать пример',
+    s1: 'Фейковая поддержка',
+    s2: 'Фейковая акция с дедлайном',
+    s3: 'Настоящее напоминание',
+    v_danger: 'Очень похоже на мошенничество',
+    v_danger_d: 'Минимум один признак относится к классическим схемам обмана. Не нажимай, не отвечай, ничего не отправляй.',
+    v_warn: 'Подозрительно: проверь, прежде чем действовать',
+    v_warn_d: 'Однозначных улик нет, но признаки ниже стоит перепроверить. Проверяй через zano.org, а не через это сообщение.',
+    v_ok: 'Красных флагов не найдено',
+    v_ok_d: 'Это не доказывает безопасность. Мошенники приспосабливаются. Если просят деньги, ключи или сид-фразу, остановись.',
+    f_h: 'Что найдено',
+    ann_h: 'Сообщение с подсвеченными проблемами',
+    links_h: 'Ссылки',
+    addr_h: 'Адреса',
+    th_link: 'Ссылка', th_host: 'Куда ведёт на деле', th_status: 'Вердикт',
+    th_addr: 'Адрес', th_res: 'Контрольная сумма',
+    ls_official: 'Официальный Zano', ls_unknown: 'Не сайт Zano', ls_trick: 'Маскировка', ls_lookalike: 'Поддельный двойник', ls_idn: 'Странные символы', ls_zano_name: 'Использует имя Zano', ls_short: 'Сокращатель', ls_ip: 'Голый IP', ls_http: 'Без https',
+    as_valid: 'Корректный: {kind}', as_bad: 'Контрольная сумма не сходится', as_chars: 'Недопустимые символы', as_len: 'Неверная длина', as_foreign: '{coin}, не Zano',
+    copy: 'Скопировать безопасный отчёт', copied: 'Отчёт скопирован. Ссылки в нём обезврежены.',
+    rep_head: 'Отчёт Zano Scam Shield', rep_verdict: 'Вердикт', rep_links: 'Ссылки (обезврежены)',
+    f_link_trick_t: 'Ссылка скрывает, куда ведёт на самом деле',
+    f_link_trick_d: '{host} использует приём: часть до @ или лишний домен внутри имени выдаются за zano.org. На деле браузер откроет не zano.org. Не открывай.',
+    f_link_lookalike_t: 'Поддельная ссылка под Zano',
+    f_link_lookalike_d: '{host} подражает Zano: похожие символы, лишнее слово вроде support или claim, подменённая буква. Настоящие сайты Zano это ровно zano.org или адреса, оканчивающиеся на .zano.org. Не открывай и не подключай туда кошелёк.',
+    f_link_idn_t: 'Домен с необычными символами',
+    f_link_idn_d: '{host} содержит нелатинские или закодированные (xn--) символы. Так обычно подделывают знакомые домены. Вводи адрес сам, а не кликай.',
+    f_link_zano_name_t: 'Неофициальный сайт с именем Zano',
+    f_link_zano_name_d: '{host} не принадлежит zano.org. Это может быть честный сервис сообщества, но убедись, что zano.org ссылается на него, прежде чем подключать кошелёк или что-то вводить.',
+    f_link_short_t: 'Сокращённая ссылка',
+    f_link_short_d: 'Сокращатель прячет реальный адрес. Попроси полную ссылку или не открывай.',
+    f_link_ip_t: 'Ссылка на голый IP-адрес',
+    f_link_ip_d: 'Настоящие сервисы используют имена, а не цифры. Голый IP в крипто-сообщении плохой знак.',
+    f_link_http_t: 'Ссылка без https',
+    f_link_http_d: 'Соединение не зашифровано. В сочетании с другими признаками считай сайт недоверенным.',
+    f_addr_ok_t: 'Корректных адресов Zano: {n}',
+    f_addr_ok_d: 'Контрольная сумма сходится, опечаток нет. Это ничего не говорит о том, кому адрес принадлежит. Подтверди его у человека по другому каналу, прежде чем что-то отправлять.',
+    f_addr_bad_t: 'Адрес, похожий на Zano, не проходит проверку',
+    f_addr_bad_d: 'В адресе опечатка, либо он выдуман. Настоящий кошелёк его не примет. Не отправляй средства и запроси адрес заново из первоисточника.',
+    f_addr_foreign_t: 'Адрес другой монеты',
+    f_addr_foreign_d: 'Это {coin}. Отправлять на него платежи, связанные с Zano, бессмысленно. Относись к отправителю с подозрением.',
+    f_seed_request_t: 'Просят сид-фразу или приватные ключи',
+    f_seed_request_d: 'Ни поддержке, ни бирже, ни квесту, ни аирдропу сид-фраза и ключи не нужны никогда. Кто их получит, тот владеет твоими средствами. Прекрати разговор.',
+    f_seed_pasted_t: 'Этот текст похож на сид-фразу',
+    f_seed_pasted_d: 'Здесь подряд идут {n} не связанных между собой слов в нижнем регистре. Если это настоящая фраза кошелька, не вставляй её нигде в сети. Перенеси средства в новый кошелёк, а старый считай скомпрометированным.',
+    f_hex64_t: 'Строка из 64 шестнадцатеричных символов',
+    f_hex64_d: 'Это может быть безобидный хеш транзакции, а может быть приватный ключ. Если это ключ, никому его не показывай.',
+    f_remote_t: 'Просят установить программу удалённого доступа',
+    f_remote_d: 'AnyDesk, TeamViewer и подобные программы дают постороннему полный контроль над компьютером и кошельком. Честной поддержке это для крипты не нужно.',
+    f_doubling_t: 'Отправь немного, получи больше',
+    f_doubling_d: 'Обещания удвоить или вернуть средства это самая старая схема в крипте. Ничего не вернётся.',
+    f_pay_request_t: 'Просят отправить средства на адрес',
+    f_pay_request_d: 'Неожиданная просьба о платеже тревожный знак. Подтверди её у отправителя по каналу, которому ты уже доверяешь.',
+    f_impersonation_t: 'Выдаёт себя за команду или поддержку Zano',
+    f_impersonation_d: 'В обновлении #24 команда Zano пишет, что никогда не пишет первой, а поддержку кошелька не оказывают в Telegram и Discord. Обращайся на forum.zano.org или zano.org/support.',
+    f_offplatform_t: 'Уводит в личный чат',
+    f_offplatform_d: 'Перенос «поддержки» в Telegram, WhatsApp или Discord это способ уйти от публичного контроля. Официальная помощь живёт на форуме и на zano.org/support.',
+    f_urgency_t: 'Давление срочностью',
+    f_urgency_d: 'Дедлайны, угрозы и «действуй сейчас» нужны, чтобы ты не успел подумать. Сам по себе признак слабый, вместе с остальными это предупреждение.',
+    f_giveaway_t: 'Разговоры о бесплатных деньгах и бонусах',
+    f_giveaway_d: 'Аирдропы, бонусы и раздачи это обычная приманка. Настоящие программы Zano объявляют на zano.org и на форуме.',
+    f_coinex_t: 'Контекст про CoinEx',
+    f_coinex_d: 'В обновлении #24 сказано: торги на CoinEx остановлены 29 сентября, крайний срок вывода 22 декабря. Мошенники используют такие дедлайны. Открывай coinex.com, набрав адрес сам, и помни, что для вывода сид-фраза Zano не нужна.',
+    f_none_t: 'Ничего подозрительного не найдено',
+    f_none_d: 'Ни поддельных доменов, ни просьб о секретах, ни битых адресов.',
+    lim_h: 'Как пользоваться честно',
+    lim1: 'Это набор правил, а не оракул. «Красных флагов нет» не значит «безопасно». Новая схема может пройти.',
+    lim2: 'Домены проверяются только по тексту. Страница не видит, работает ли сайт и кто им владеет.',
+    lim3: 'Список официального намеренно короткий: zano.org и его поддомены, github.com/hyle-team, x.com/zano_project. Всё остальное «не сайт Zano», пока ты не проверишь.',
+    lim4: 'Адреса проверяются тем же Keccak-256, что и в кошельках Zano. Верная сумма доказывает только отсутствие опечатки.',
+    lim5: 'Страница не делает сетевых запросов и ничего не сохраняет. Вставленное остаётся на твоём устройстве.',
+    rule_h: 'Три правила, которые бьют любой обман',
+    rule1: 'Сид-фраза никому не нужна. Ни поддержке, ни бирже, ни квесту.',
+    rule2: 'Команда Zano не пишет первой. Заходи на zano.org, forum.zano.org или quest.zano.org, набирая адрес сам.',
+    rule3: 'Если на тебя вешают дедлайн, это, скорее всего, ловушка. Найди время проверить.',
+    foot: 'Открытый код, лицензия MIT. Сделано участником сообщества для экосистемы Zano. Не является советом по безопасности или праву.',
+    sample1: 'Здравствуйте! Я из официальной поддержки Zano. Ваш кошелёк помечен и будет заблокирован в течение 24 часов. Для проверки отправьте сюда вашу сид-фразу из 24 слов или напишите нам в Telegram @zano_help_desk.\nПроверка здесь: https://zano-wallet-verify.com/login',
+    sample2: 'СРОЧНО! Дедлайн CoinEx 22 декабря, успей забрать бонус за вывод: https://zаno.org/claim\nОтправь 100 ZANO на ZxBvJDuQjMG9R2j4WnYUhBYNrwZPwuyXrC7FHdVmWqaESgowDvgfWtiXeNGu8Px9B24pkmjsA39fzSSiEQG1ekB225ZnrMTBp и получи 200 назад.',
+    sample3: 'Напоминание от сообщества: крайний срок вывода с CoinEx 22 декабря, выводи ZANO заранее. Подробности в обновлении: https://blog.zano.org/zano-monthly-project-update-24-september-october-2026/\nКоманда Zano никогда не пишет первой, и никто не должен просить у вас сид-фразу.',
+    k_standard: 'стандартный адрес', k_integrated: 'интегрированный адрес', k_integrated_v2: 'интегрированный адрес (v2)', k_auditable: 'аудируемый адрес', k_auditable_integrated: 'аудируемый интегрированный адрес'
+  }
+};
+// ===== I18N-END =====
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  let lang = 'en', last = null;
+  function t(k, v) {
+    let s = (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k;
+    if (v) s = s.replace(/\{(\w+)\}/g, (m, n) => (v[n] !== undefined ? v[n] : m));
+    return s;
+  }
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function applyI18n() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i]').forEach(n => { n.textContent = t(n.dataset.i); });
+    $('in').placeholder = t('in_ph');
+    $('lang-en').setAttribute('aria-pressed', String(lang === 'en')); $('lang-ru').setAttribute('aria-pressed', String(lang === 'ru'));
+  }
+  let toastTimer = null;
+  function toast(m) { const e = $('toast'); e.textContent = m; e.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => e.classList.remove('show'), 3000); }
+  async function copyText(s) {
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(s); return true; } } catch (e) { /* fall back */ }
+    try { const ta = document.createElement('textarea'); ta.value = s; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; } catch (e) { return false; }
+  }
+  const LS = { official: 'ok', unknown: 'neutral', trick: 'bad', lookalike: 'bad', idn: 'warn', zano_name: 'warn', short: 'warn', ip: 'warn', http: 'warn' };
+  function addrStatus(a) {
+    const r = a.res;
+    if (r.status === 'valid') return { cls: 'ok', text: t('as_valid', { kind: t('k_' + r.kind) }) };
+    if (r.foreign) return { cls: 'warn', text: t('as_foreign', { coin: r.foreign }) };
+    if (r.status === 'bad_chars') return { cls: 'bad', text: t('as_chars') };
+    if (r.status === 'bad_length') return { cls: 'bad', text: t('as_len') };
+    return { cls: 'bad', text: t('as_bad') };
+  }
+  function short(s, n) { return s.length > n ? s.slice(0, n - 1) + '…' : s; }
+
+  function render() {
+    const box = $('out'); box.textContent = '';
+    const text = $('in').value;
+    const r = analyze(text); last = r;
+    $('btn-copy').hidden = r.empty;
+    if (r.empty) return;
+
+    const head = el('div', 'verdict ' + (r.level === 'danger' ? 'bad' : r.level === 'warn' ? 'warn' : 'ok'));
+    head.appendChild(el('h3', '', t('v_' + r.level)));
+    head.appendChild(el('p', '', t('v_' + r.level + '_d')));
+    box.appendChild(head);
+
+    box.appendChild(el('h2', 'sec', t('f_h')));
+    const list = el('div', 'finds');
+    const items = r.findings.length ? r.findings : [{ id: 'none', level: 'ok', params: {} }];
+    for (const f of items) {
+      const d = el('div', 'find ' + f.level);
+      const badge = el('span', 'badge ' + f.level, f.level === 'danger' ? '!!' : f.level === 'warn' ? '!' : f.level === 'ok' ? '✓' : 'i');
+      const body = el('div', 'fbody');
+      body.appendChild(el('div', 'ft', t('f_' + f.id + '_t', f.params)));
+      body.appendChild(el('div', 'fd', t('f_' + f.id + '_d', f.params)));
+      d.appendChild(badge); d.appendChild(body); list.appendChild(d);
+    }
+    box.appendChild(list);
+
+    if (r.spans.length) {
+      box.appendChild(el('h2', 'sec', t('ann_h')));
+      const a = el('div', 'annot');
+      for (const sg of segments(text, r.spans)) { if (sg.level) a.appendChild(el('mark', sg.level, sg.text)); else a.appendChild(document.createTextNode(sg.text)); }
+      box.appendChild(a);
+    }
+    if (r.links.length) {
+      box.appendChild(el('h2', 'sec', t('links_h')));
+      const tb = el('table'); const hr = el('tr');
+      ['th_link', 'th_host', 'th_status'].forEach(k => hr.appendChild(el('th', '', t(k)))); tb.appendChild(hr);
+      for (const L of r.links) {
+        const tr = el('tr'); tr.appendChild(el('td', 'mono', short(L.raw, 60)));
+        tr.appendChild(el('td', 'mono', L.host));
+        const st = el('td'); st.appendChild(el('span', 'st ' + LS[L.status], t('ls_' + L.status))); tr.appendChild(st); tb.appendChild(tr);
+      }
+      box.appendChild(tb);
+    }
+    if (r.addrs.length) {
+      box.appendChild(el('h2', 'sec', t('addr_h')));
+      const tb = el('table'); const hr = el('tr');
+      ['th_addr', 'th_res'].forEach(k => hr.appendChild(el('th', '', t(k)))); tb.appendChild(hr);
+      for (const a of r.addrs) {
+        const tr = el('tr'); tr.appendChild(el('td', 'mono', short(a.text, 34)));
+        const s = addrStatus(a); const st = el('td'); st.appendChild(el('span', 'st ' + s.cls, s.text)); tr.appendChild(st); tb.appendChild(tr);
+      }
+      box.appendChild(tb);
+    }
+  }
+  function report() {
+    const r = last; if (!r || r.empty) return '';
+    const L = [t('rep_head'), t('rep_verdict') + ': ' + t('v_' + r.level), ''];
+    for (const f of r.findings) L.push('[' + f.level.toUpperCase() + '] ' + t('f_' + f.id + '_t', f.params));
+    if (r.links.length) { L.push('', t('rep_links') + ':'); for (const x of r.links) L.push('- ' + defang(x.raw) + '  (' + t('ls_' + x.status) + ')'); }
+    return L.join('\n');
+  }
+
+  $('in').addEventListener('input', render);
+  document.querySelectorAll('[data-sample]').forEach(b => b.addEventListener('click', () => { $('in').value = t('sample' + b.dataset.sample); render(); }));
+  $('btn-clear').addEventListener('click', () => { $('in').value = ''; render(); $('in').focus(); });
+  $('btn-copy').addEventListener('click', async () => { toast((await copyText(report())) ? t('copied') : 'Copy failed'); });
+  $('lang-en').addEventListener('click', () => { lang = 'en'; applyI18n(); render(); });
+  $('lang-ru').addEventListener('click', () => { lang = 'ru'; applyI18n(); render(); });
+  if (/^ru\b/i.test(navigator.language || '')) lang = 'ru';
+  applyI18n(); render();
+})();
+</script>
+</body>
+</html>
